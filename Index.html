@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Horocosmo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overscroll-behavior:none}
+button,input{font-family:inherit;border:none;outline:none;background:none}
+button{cursor:pointer}
+:root{
+  --bg:#f0f6ff;
+  --bg2:#e4eff9;
+  --surface:#ffffff;
+  --border:#dce8f5;
+  --border2:#c8ddf0;
+  --blue:#2a7de1;
+  --blue-mid:#3a8eef;
+  --blue-light:#5aa6f5;
+  --blue-pale:#eaf3ff;
+  --navy:#0d2a4d;
+  --text:#0d2a4d;
+  --text2:#3b5a80;
+  --text3:#7a9bbd;
+  --gold:#f5a623;
+  --gold-pale:#fff8ec;
+  --radius:14px;
+  --shadow:0 1px 3px rgba(0,40,100,.07),0 4px 16px rgba(0,40,100,.06);
+  --shadow-md:0 2px 8px rgba(0,40,100,.1),0 8px 24px rgba(0,40,100,.08);
+  --nav:64px;
+  --font:'DM Sans',system-ui,sans-serif;
+  --serif:'DM Serif Display',Georgia,serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+#app{max-width:430px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
+.view{display:none;flex-direction:column;min-height:100svh;animation:vIn .22s ease both}
+.view.on{display:flex}
+@keyframes vIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── status bar ── */
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 4px;font-size:12px;font-weight:600;color:var(--text);flex-shrink:0}
+.sb-right{display:flex;align-items:center;gap:6px}
+
+/* ── main header ── */
+.main-header{display:flex;align-items:center;padding:6px 14px 10px;gap:10px;flex-shrink:0}
+.user-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2a7de1,#5aa6f5);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.greeting-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.greeting-text{font-size:17px;font-weight:600;white-space:nowrap}
+.greeting-text b{font-weight:700}
+
+/* ── SOCIAL BUTTON ── */
+.social-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;border:1.2px solid var(--border2);background:var(--surface);color:var(--blue);font-size:11.5px;font-weight:600;letter-spacing:.1px;transition:all .18s;white-space:nowrap;flex-shrink:0}
+.social-btn:hover{background:var(--blue-pale);border-color:var(--blue-light)}
+.social-btn:active{transform:scale(.97)}
+.social-btn .sdot{width:6px;height:6px;border-radius:50%;background:#22c55e;flex-shrink:0;box-shadow:0 0 0 2px #dcfce7}
+.social-btn svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.offers-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;background:linear-gradient(90deg,#2a7de1,#3a8eef);color:#fff;font-size:11.5px;font-weight:600;flex-shrink:0}
+
+/* ── sign row ── */
+.sign-row{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px;gap:7px;flex-shrink:0}
+.sign-row::-webkit-scrollbar{display:none}
+.sign-pill{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:500;color:var(--text2);background:var(--surface);border:1px solid var(--border);white-space:nowrap;flex-shrink:0}
+.sign-pill .pip{width:5px;height:5px;border-radius:50%}
+.pip-sun{background:#f5a623}
+.pip-moon{background:#818cf8}
+.pip-lagna{background:#34d399}
+
+/* ── search ── */
+.search-wrap{padding:0 14px 12px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.2px solid var(--border);border-radius:var(--radius);padding:11px 14px;box-shadow:var(--shadow)}
+.search-box input{flex:1;font-size:13.5px;color:var(--text)}
+.search-box input::placeholder{color:var(--text3)}
+
+/* ── scroll body ── */
+.main-scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:calc(var(--nav) + 12px)}
+.main-scroll::-webkit-scrollbar{display:none}
+
+/* ── hero ── */
+.hero{margin:0 14px 16px;border-radius:18px;background:linear-gradient(135deg,#1557c0 0%,#1e80e8 55%,#4da6ff 100%);padding:22px 20px 20px;position:relative;overflow:hidden;color:#fff}
+.hero::before{content:'';position:absolute;right:-24px;top:-24px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none}
+.hero::after{content:'';position:absolute;left:50%;bottom:-40px;width:160px;height:80px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.hero-eyebrow{font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;opacity:.75;margin-bottom:5px}
+.hero-year{font-size:42px;font-weight:800;line-height:1;letter-spacing:-2px}
+.hero-year em{font-style:normal;color:var(--gold)}
+.hero-sub{font-size:12.5px;opacity:.8;margin-top:6px}
+.hero-dots{display:flex;gap:5px;margin-top:16px}
+.hdot{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.35)}
+.hdot.a{background:#fff;width:14px}
+.lights{position:absolute;top:0;left:0;right:0;height:18px;pointer-events:none}
+
+/* ── quick grid ── */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px;margin-bottom:16px}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.qcard:active{transform:scale(.97)}
+.qcard-icon{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+.qi-b{background:linear-gradient(135deg,#dbeafe,#bfdbfe)}
+.qi-i{background:linear-gradient(135deg,#ede9fe,#ddd6fe)}
+.qi-p{background:linear-gradient(135deg,#fce7f3,#fbcfe8)}
+.qi-t{background:linear-gradient(135deg,#d1fae5,#a7f3d0)}
+.qcard-label{font-size:10.5px;font-weight:600;color:var(--text2);text-align:center;line-height:1.3}
+
+/* ── promo ── */
+.promo{margin:0 14px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+.promo-left h3{font-size:14px;font-weight:700;margin-bottom:2px}
+.promo-left p{font-size:11px;color:var(--text3);line-height:1.5}
+.promo-cta{margin-top:8px;display:inline-flex;padding:6px 14px;background:linear-gradient(90deg,#1557c0,#2a7de1);color:#fff;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer}
+.promo-img{font-size:38px;flex-shrink:0;line-height:1}
+.dots-row{display:flex;gap:5px;justify-content:center;margin-bottom:16px}
+.drow-dot{width:6px;height:6px;border-radius:50%;background:var(--border)}
+.drow-dot.a{background:var(--blue);width:16px;border-radius:3px}
+
+/* ── section head ── */
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 14px 10px}
+.sec-head h2{font-size:15px;font-weight:700}
+.sec-head a{font-size:12px;color:var(--blue);font-weight:600;cursor:pointer}
+
+/* ── astrologers ── */
+.astro-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:0 14px 16px}
+.astro-row::-webkit-scrollbar{display:none}
+.acard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 12px;min-width:120px;flex-shrink:0;box-shadow:var(--shadow);cursor:pointer;text-align:center;transition:.15s}
+.acard:active{transform:scale(.97)}
+.acard-av{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--border2);margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--blue-pale)}
+.acard-stars{color:var(--gold);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:2px;margin-bottom:3px}
+.acard-name{font-size:12px;font-weight:700;margin-bottom:1px}
+.acard-spec{font-size:10px;color:var(--text3)}
+.acard-badge{display:inline-block;margin-top:6px;padding:2px 7px;background:var(--blue-pale);color:var(--blue);font-size:9.5px;font-weight:700;border-radius:5px}
+
+/* ── bottom nav ── */
+.bnav{height:var(--nav);background:var(--surface);display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--border);position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:90}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px 0;position:relative}
+.bnav-item svg{width:22px;height:22px;stroke:var(--text3);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:.15s}
+.bnav-label{font-size:10px;font-weight:600;color:var(--text3);transition:.15s}
+.bnav-item.active svg{stroke:var(--blue)}
+.bnav-item.active .bnav-label{color:var(--blue)}
+.bnav-badge{position:absolute;top:4px;right:calc(50% - 17px);font-size:8px;font-weight:800;padding:1px 4px;border-radius:4px;color:#fff;line-height:1.4;pointer-events:none}
+.bb-red{background:#ef4444}
+.bb-blue{background:var(--blue)}
+
+/* ════════════════════════════════════
+   SOCIAL VIEW
+════════════════════════════════════ */
+.social-view{background:var(--bg)}
+.soc-bar{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.back-btn{width:34px;height:34px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.back-btn svg{width:18px;height:18px;stroke:var(--text);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.soc-title{font-size:17px;font-weight:700;flex:1;letter-spacing:-.3px}
+.soc-title span{font-family:var(--serif);font-style:italic;color:var(--blue)}
+
+.soc-tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.soc-tabs::-webkit-scrollbar{display:none}
+.stab{padding:11px 16px;font-size:13px;font-weight:500;color:var(--text3);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:.15s;flex-shrink:0}
+.stab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+
+.soc-scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:24px}
+.soc-scroll::-webkit-scrollbar{display:none}
+
+/* friends */
+.fs-wrap{padding:12px 16px 8px}
+.fs-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.2px solid var(--border);border-radius:var(--radius);padding:10px 14px}
+.fs-box input{flex:1;font-size:13px;color:var(--text)}
+.fs-box input::placeholder{color:var(--text3)}
+.section-label{padding:14px 16px 6px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text3)}
+
+.fcard{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);cursor:pointer;transition:.12s}
+.fcard:hover{background:var(--bg)}
+.fcard:active{background:var(--bg2)}
+.fav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:1.5px solid var(--border2)}
+.bg1{background:linear-gradient(135deg,#dbeafe,#bfdbfe)}
+.bg2{background:linear-gradient(135deg,#fce7f3,#fbcfe8)}
+.bg3{background:linear-gradient(135deg,#ede9fe,#ddd6fe)}
+.bg4{background:linear-gradient(135deg,#d1fae5,#a7f3d0)}
+.bg5{background:linear-gradient(135deg,#fef3c7,#fde68a)}
+.finfo{flex:1;min-width:0}
+.fname{font-size:14px;font-weight:600;margin-bottom:2px}
+.fsign{font-size:12px;color:var(--text3)}
+.fcompat{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.fcompat-score{font-size:13px;font-weight:700}
+.fcompat-label{font-size:9.5px;color:var(--text3)}
+.sh{color:#16a34a}
+.sm{color:#d97706}
+.sl{color:#dc2626}
+.add-btn{padding:6px 14px;border-radius:20px;border:1.2px solid var(--blue);color:var(--blue);font-size:11.5px;font-weight:600;transition:.15s;background:none;cursor:pointer}
+.add-btn:hover{background:var(--blue-pale)}
+
+/* feed */
+.feed-card{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px}
+.fc-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.fc-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.fc-name{font-size:13px;font-weight:700}
+.fc-time{font-size:11px;color:var(--text3)}
+.fc-sign-badge{margin-left:auto;padding:3px 9px;border-radius:20px;background:var(--blue-pale);color:var(--blue);font-size:11px;font-weight:600;flex-shrink:0}
+.fc-body{font-size:13px;line-height:1.65;color:var(--text2);margin-bottom:10px}
+.fc-collab{display:flex;align-items:center;gap:6px;background:var(--blue-pale);border-radius:8px;padding:8px 11px;font-size:12px;color:var(--blue);font-weight:500;margin-bottom:10px}
+.fc-collab svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.fc-actions{display:flex;gap:18px}
+.fca{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text3);cursor:pointer;transition:.12s;background:none;border:none;font-family:inherit;padding:0}
+.fca:hover,.fca.on{color:var(--blue)}
+.fca svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fca.on svg{fill:var(--blue);stroke:var(--blue)}
+
+/* transits */
+.tr-card{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface);cursor:pointer;transition:.12s}
+.tr-card:hover{background:var(--bg)}
+.tr-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--blue-pale)}
+.tr-body h4{font-size:13px;font-weight:700;margin-bottom:2px}
+.tr-body p{font-size:12px;color:var(--text2);line-height:1.5}
+.tr-date{font-size:11px;color:var(--text3);margin-top:3px;font-weight:500}
+
+/* events */
+.ev-card{background:var(--surface);border-radius:var(--radius);margin:8px 16px 0;padding:14px 16px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.ev-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ev-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ev-meta h3{font-size:13.5px;font-weight:700}
+.ev-meta p{font-size:11.5px;color:var(--text3);margin-top:1px}
+.ev-body{font-size:12.5px;color:var(--text2);line-height:1.6}
+.ev-tag{display:inline-flex;margin-top:8px;padding:3px 9px;border-radius:5px;font-size:10.5px;font-weight:700}
+.et-blue{background:var(--blue-pale);color:var(--blue)}
+.et-gold{background:#fff8e1;color:#b45309}
+.et-purple{background:#ede9fe;color:#6d28d9}
+
+/* profile sheet */
+.overlay{position:fixed;inset:0;background:rgba(0,20,50,.35);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.overlay.on{display:flex}
+.sheet{background:var(--surface);border-radius:22px 22px 0 0;width:100%;max-width:430px;max-height:88svh;overflow-y:auto;scrollbar-width:none;animation:sheetUp .25s cubic-bezier(.32,1,.23,1) both;padding-bottom:env(safe-area-inset-bottom,0)}
+.sheet::-webkit-scrollbar{display:none}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet-handle{width:32px;height:3px;background:var(--border);border-radius:2px;margin:12px auto 20px}
+.ps-hero{background:linear-gradient(135deg,#1557c0,#3a8eef);padding:24px 20px 28px;color:#fff;text-align:center}
+.ps-av{width:72px;height:72px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:32px;background:rgba(255,255,255,.12)}
+.ps-name{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.ps-sign-sub{font-size:12px;opacity:.8;margin-top:3px}
+.ps-signs{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.ps-sc{background:rgba(255,255,255,.15);border-radius:20px;padding:4px 12px;font-size:11.5px;font-weight:500}
+.ps-body{padding:18px}
+.ps-label{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.ps-horoscope{font-size:13.5px;line-height:1.65;color:var(--text2);margin-bottom:16px}
+.ps-traits{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.trait-chip{padding:5px 12px;border-radius:20px;background:var(--blue-pale);color:var(--blue);font-size:12px;font-weight:500}
+.compat-overall{display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--blue-pale);border-radius:var(--radius);margin-bottom:12px}
+.co-label{font-size:13px;font-weight:600;color:var(--blue)}
+.co-score{font-size:28px;font-weight:800;letter-spacing:-1px}
+.compat-bars{background:var(--bg);border-radius:var(--radius);padding:14px}
+.compat-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.compat-row:last-child{margin:0}
+.cr-label{font-size:12.5px;color:var(--text2);font-weight:500;width:120px;flex-shrink:0}
+.cr-bar{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.cr-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#1557c0,#5aa6f5);transition:width .9s cubic-bezier(.4,0,.2,1)}
+.cr-pct{font-size:12px;font-weight:700;color:var(--blue);width:36px;text-align:right;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════ MAIN VIEW ══════════ -->
+<div class="view on" id="vMain">
+  <div class="statusbar">
+    <span id="sb-time">11:52</span>
+    <div class="sb-right">
+      <svg width="15" height="11" viewBox="0 0 15 11"><rect x="0" y="4" width="2.5" height="7" rx="1" fill="#0d2a4d" opacity=".3"/><rect x="3.2" y="2.5" width="2.5" height="8.5" rx="1" fill="#0d2a4d" opacity=".5"/><rect x="6.4" y="1" width="2.5" height="10" rx="1" fill="#0d2a4d" opacity=".75"/><rect x="9.6" y="0" width="2.5" height="11" rx="1" fill="#0d2a4d"/></svg>
+      <span style="font-size:10.5px;font-weight:700">5G</span>
+      <svg width="22" height="11" viewBox="0 0 22 11"><rect x=".5" y=".5" width="19" height="10" rx="3" stroke="#0d2a4d" stroke-opacity=".35"/><rect x="1.5" y="1.5" width="14" height="8" rx="2" fill="#0d2a4d" opacity=".75"/><path d="M20.5 3.5v4a2 2 0 0 0 0-4z" fill="#0d2a4d" opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <div class="main-header">
+    <div class="user-av">M</div>
+    <div class="greeting-wrap">
+      <div class="greeting-text">Hi, <b>Manas</b></div>
+      <button class="social-btn" onclick="openSocial()">
+        <div class="sdot"></div>
+        Horocosmo Social
+        <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </button>
+    </div>
+    <button class="offers-btn">🎁 OFFERS</button>
+  </div>
+
+  <div class="sign-row">
+    <div class="sign-pill"><div class="pip pip-sun"></div>☀️ Sun: <b style="margin-left:3px">Capricorn</b></div>
+    <div class="sign-pill"><div class="pip pip-lagna"></div>Lagna: <b style="margin-left:3px">Aries</b></div>
+    <div class="sign-pill"><div class="pip pip-moon"></div>🌙 Moon: <b style="margin-left:3px">Scorpio</b></div>
+  </div>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a9bbd" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input placeholder="Search for Remedies"/>
+    </div>
+  </div>
+
+  <div class="main-scroll">
+    <div class="hero">
+      <svg class="lights" preserveAspectRatio="none" viewBox="0 0 360 18">
+        <path d="M0 4 Q45 14 90 4 T180 4 T270 4 T360 4" stroke="rgba(255,255,255,.25)" stroke-width="1" fill="none"/>
+        <circle cx="45" cy="13" r="3" fill="rgba(255,220,100,.7)"/>
+        <circle cx="90" cy="5" r="3" fill="rgba(255,220,100,.7)"/>
+        <circle cx="135" cy="13" r="3" fill="rgba(255,220,100,.7)"/>
+        <circle cx="180" cy="5" r="3" fill="rgba(255,220,100,.7)"/>
+        <circle cx="225" cy="13" r="3" fill="rgba(255,220,100,.7)"/>
+        <circle cx="270" cy="5" r="3" fill="rgba(255,220,100,.7)"/>
+        <circle cx="315" cy="13" r="3" fill="rgba(255,220,100,.7)"/>
+      </svg>
+      <div class="hero-eyebrow">Trusted Life Guidance</div>
+      <div class="hero-year">20<em>26</em></div>
+      <div class="hero-sub">Navigate the year with cosmic clarity ✦</div>
+      <div class="hero-dots"><div class="hdot a"></div><div class="hdot"></div><div class="hdot"></div><div class="hdot"></div></div>
+    </div>
+
+    <div class="quick-grid">
+      <div class="qcard"><div class="qcard-icon qi-b">📋</div><div class="qcard-label">Free<br/>Kundli</div></div>
+      <div class="qcard"><div class="qcard-icon qi-i">🔮</div><div class="qcard-label">Free<br/>Horoscope</div></div>
+      <div class="qcard" onclick="openSocial()"><div class="qcard-icon qi-p">💞</div><div class="qcard-label">Match<br/>Making</div></div>
+      <div class="qcard"><div class="qcard-icon qi-t">📿</div><div class="qcard-label">Puja<br/>Services</div></div>
+    </div>
+
+    <div class="promo">
+      <div class="promo-left">
+        <h3>Introducing KAVACH</h3>
+        <p>Multiple Rudraksha · Energised<br>Spiritual Protection</p>
+        <div class="promo-cta">Order Now</div>
+      </div>
+      <div class="promo-img">📿</div>
+    </div>
+    <div class="dots-row"><div class="drow-dot a"></div><div class="drow-dot"></div><div class="drow-dot"></div><div class="drow-dot"></div><div class="drow-dot"></div></div>
+
+    <div class="sec-head"><h2>Our Best Astrologers</h2><a>View All →</a></div>
+    <div class="astro-row" id="astro-row"></div>
+  </div>
+
+  <nav class="bnav">
+    <div class="bnav-item active">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="bnav-label">Home</span>
+    </div>
+    <div class="bnav-item" onclick="openSocial()">
+      <span class="bnav-badge bb-red">LIVE</span>
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="bnav-label">Chat</span>
+    </div>
+    <div class="bnav-item">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span class="bnav-label">Reports</span>
+    </div>
+    <div class="bnav-item">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8v8"/></svg>
+      <span class="bnav-label">Remedies</span>
+    </div>
+    <div class="bnav-item">
+      <span class="bnav-badge bb-blue">NEW</span>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="bnav-label">Services</span>
+    </div>
+  </nav>
+</div>
+
+<!-- ══════════ SOCIAL VIEW ══════════ -->
+<div class="view social-view" id="vSocial">
+  <div class="soc-bar">
+    <button class="back-btn" onclick="goMain()">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="soc-title"><span>Horocosmo</span> Social</div>
+  </div>
+
+  <div class="soc-tabs" id="soc-tabs">
+    <div class="stab on" onclick="switchTab('friends',this)">Friends</div>
+    <div class="stab" onclick="switchTab('feed',this)">Feed</div>
+    <div class="stab" onclick="switchTab('transits',this)">Transits</div>
+    <div class="stab" onclick="switchTab('events',this)">Events</div>
+    <div class="stab" onclick="switchTab('explore',this)">Explore</div>
+  </div>
+
+  <!-- FRIENDS -->
+  <div class="soc-scroll" id="tab-friends">
+    <div class="fs-wrap">
+      <div class="fs-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a9bbd" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="friend-search" placeholder="Find a friend…" oninput="filterFriends(this.value)"/>
+      </div>
+    </div>
+    <div class="section-label">Your Connections</div>
+    <div id="my-friends"></div>
+    <div class="section-label">Suggested</div>
+    <div id="suggested-friends"></div>
+  </div>
+
+  <!-- FEED -->
+  <div class="soc-scroll" id="tab-feed" style="display:none"><div id="feed-content"></div></div>
+
+  <!-- TRANSITS -->
+  <div class="soc-scroll" id="tab-transits" style="display:none"><div id="transits-content"></div></div>
+
+  <!-- EVENTS -->
+  <div class="soc-scroll" id="tab-events" style="display:none"><div style="padding:8px 0" id="events-content"></div></div>
+
+  <!-- EXPLORE -->
+  <div class="soc-scroll" id="tab-explore" style="display:none"><div id="explore-content"></div></div>
+</div>
+
+<!-- ══════════ PROFILE SHEET ══════════ -->
+<div class="overlay" id="profile-overlay" onclick="maybeCloseProfile(event)">
+  <div class="sheet"><div class="sheet-handle"></div><div id="sheet-inner"></div></div>
+</div>
+
+</div>
+<script>
+// ─── DATA ───────────────────────────────────────────
+const SIGNS=[{name:'Aries',sym:'♈',el:'Fire',emoji:'🐏'},{name:'Taurus',sym:'♉',el:'Earth',emoji:'🐂'},{name:'Gemini',sym:'♊',el:'Air',emoji:'👯'},{name:'Cancer',sym:'♋',el:'Water',emoji:'🦀'},{name:'Leo',sym:'♌',el:'Fire',emoji:'🦁'},{name:'Virgo',sym:'♍',el:'Earth',emoji:'🌾'},{name:'Libra',sym:'♎',el:'Air',emoji:'⚖️'},{name:'Scorpio',sym:'♏',el:'Water',emoji:'🦂'},{name:'Sagittarius',sym:'♐',el:'Fire',emoji:'🏹'},{name:'Capricorn',sym:'♑',el:'Earth',emoji:'🐐'},{name:'Aquarius',sym:'♒',el:'Air',emoji:'🌊'},{name:'Pisces',sym:'♓',el:'Water',emoji:'🐟'}];
+const EL={Fire:{Fire:85,Earth:50,Air:90,Water:40},Earth:{Fire:50,Earth:88,Air:55,Water:82},Air:{Fire:90,Earth:55,Air:88,Water:58},Water:{Fire:40,Earth:82,Air:58,Water:90}};
+const HORO={Aries:'Bold moves pay off today — your fire blazes brightly. Channel it into one clear intention.',Taurus:'Slow down and appreciate what you already have. Stability is your superpower right now.',Gemini:"Mercury blesses your words today. Say the thing you've been holding back.",Cancer:'Your intuition is a signal, not noise. Trust what you feel before you think.',Leo:"The spotlight doesn't come to you today — you walk into it. Own every room.",Virgo:"The detail you almost skipped? That's where the magic is. Stay precise.",Libra:'A conversation today reshapes something quietly important. Listen fully.',Scorpio:"Transformation isn't loud. Something beneath the surface is shifting — let it.",Sagittarius:"The best path isn't the shortest one. Wander a little.",Capricorn:'Your discipline aligns with cosmic timing today. What you build now lasts.',Aquarius:'An unconventional move turns heads. Your weird idea is the right idea.',Pisces:'Dreams carry data tonight. Pay attention to what surfaces before you sleep.'};
+const FRIENDS=[{id:1,name:'Rahul Sharma',emoji:'😎',bg:'bg1',sign:'Leo',traits:['Charismatic','Bold','Creative'],connected:true},{id:2,name:'Priya Patel',emoji:'🌸',bg:'bg2',sign:'Pisces',traits:['Empathetic','Intuitive','Gentle'],connected:true},{id:3,name:'Arjun Singh',emoji:'⚡',bg:'bg3',sign:'Scorpio',traits:['Intense','Strategic','Loyal'],connected:false},{id:4,name:'Sneha Reddy',emoji:'🌿',bg:'bg4',sign:'Libra',traits:['Balanced','Warm','Diplomatic'],connected:false},{id:5,name:'Karan Mehta',emoji:'🔥',bg:'bg5',sign:'Sagittarius',traits:['Adventurous','Witty','Free'],connected:false}];
+const ASTROS=[{name:'Pandit Anil',rating:4.4,emoji:'🧙',spec:'Vedic · 15 yrs'},{name:'Jyoti Devi',rating:4.8,emoji:'🔮',spec:'Tarot · 10 yrs'},{name:'Arun Sharma',rating:4.5,emoji:'🪐',spec:'Nadi · 8 yrs'},{name:'Meera Ji',rating:4.9,emoji:'✨',spec:'Lal Kitab · 20 yrs'}];
+const TRANSITS=[{icon:'☿️',planet:'Mercury',event:'Enters Taurus',date:'Apr 16',body:'Communication slows — perfect time to think before you speak. Written words land better than verbal.'},{icon:'♀️',planet:'Venus',event:'Trine Saturn',date:'Apr 18',body:'Commitment in relationships feels natural. A practical gesture means more than grand romance now.'},{icon:'🌕',planet:'Full Moon',event:'in Scorpio',date:'Apr 23',body:"Emotional depths rise. What you've been avoiding is ready to be released. Intense but clarifying."},{icon:'♂️',planet:'Mars',event:'Square Pluto',date:'Apr 26',body:'Power struggles surface at work. Stay grounded — conflict handled with grace builds respect.'},{icon:'♃',planet:'Jupiter',event:'Sextile Neptune',date:'May 2',body:"Spiritual growth and luck align. A dream you've been nurturing gets an unexpected boost."}];
+const EVENTS=[{icon:'🌑',bg:'#dbeafe',title:'New Moon in Taurus',date:'May 7 · 10:22 PM',body:'Set intentions around money, stability, and long-term goals. Best day to start something you want to last.',tag:'et-blue',tagLabel:'New Moon'},{icon:'🪐',bg:'#ede9fe',title:'Saturn Retrograde Begins',date:'May 20',body:'Time to revisit structures in your life. What commitments still serve you? What needs release?',tag:'et-purple',tagLabel:'Retrograde'},{icon:'⭐',bg:'#fef3c7',title:'Mercury Direct',date:'May 14',body:"The fog lifts. Sign contracts, send important messages, make decisions you've been postponing.",tag:'et-gold',tagLabel:'Direct Station'},{icon:'🌞',bg:'#d1fae5',title:'Sun Enters Gemini',date:'May 21',body:"Curiosity season. Social energy spikes — reach out to people you've been meaning to reconnect with.",tag:'et-blue',tagLabel:'Ingress'}];
+
+const S={connected:new Set([1,2]),likes:new Set(),bookmarks:new Set()};
+const USER_SIGN='Capricorn';
+
+function compat(a,b){const za=SIGNS.find(s=>s.name===a),zb=SIGNS.find(s=>s.name===b);if(!za||!zb)return 70;const base=EL[za.el][zb.el]||65;const noise=((a.charCodeAt(0)+b.charCodeAt(1))%16)-8;return Math.min(97,Math.max(32,base+noise));}
+
+// ─── NAV ─────────────────────────────────────────────
+function openSocial(){
+  document.getElementById('vMain').classList.remove('on');
+  const v=document.getElementById('vSocial');v.classList.add('on');
+  renderFriends();renderFeed();renderTransits();renderEvents();renderExplore();
+}
+function goMain(){
+  document.getElementById('vSocial').classList.remove('on');
+  document.getElementById('vMain').classList.add('on');
+}
+function switchTab(tab,el){
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  ['friends','feed','transits','events','explore'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+  });
+}
+
+// ─── ASTROLOGERS ─────────────────────────────────────
+document.getElementById('astro-row').innerHTML=ASTROS.map(a=>`<div class="acard"><div class="acard-av">${a.emoji}</div><div class="acard-stars">⭐ ${a.rating}</div><div class="acard-name">${a.name}</div><div class="acard-spec">${a.spec}</div><div class="acard-badge">Chat Now</div></div>`).join('');
+
+// ─── FRIENDS TAB ─────────────────────────────────────
+function friendRow(f,isConn){
+  const sc=compat(USER_SIGN,f.sign),z=SIGNS.find(s=>s.name===f.sign);
+  const cls=sc>=75?'sh':sc>=55?'sm':'sl';
+  return `<div class="fcard" onclick="openFriendProfile(${f.id})">
+    <div class="fav ${f.bg}">${f.emoji}</div>
+    <div class="finfo"><div class="fname">${f.name}</div><div class="fsign">${z?.sym} ${f.sign} · ${z?.el}</div></div>
+    ${isConn
+      ?`<div class="fcompat"><div class="fcompat-score ${cls}">${sc}%</div><div class="fcompat-label">compat</div></div>`
+      :`<button class="add-btn" onclick="event.stopPropagation();addFriend(${f.id})">+ Add</button>`
+    }
+  </div>`;
+}
+function renderFriends(q=''){
+  const ql=q.toLowerCase();
+  const yes=FRIENDS.filter(f=>S.connected.has(f.id)&&(!q||f.name.toLowerCase().includes(ql)));
+  const no=FRIENDS.filter(f=>!S.connected.has(f.id)&&(!q||f.name.toLowerCase().includes(ql)));
+  document.getElementById('my-friends').innerHTML=yes.length?yes.map(f=>friendRow(f,true)).join(''):`<div style="padding:14px 16px;font-size:13px;color:var(--text3)">No connections yet.</div>`;
+  document.getElementById('suggested-friends').innerHTML=no.length?no.map(f=>friendRow(f,false)).join(''):`<div style="padding:14px 16px;font-size:13px;color:var(--text3)">No suggestions.</div>`;
+}
+function filterFriends(q){renderFriends(q);}
+function addFriend(id){S.connected.add(id);renderFriends(document.getElementById('friend-search').value);renderFeed();renderExplore();}
+
+// ─── FRIEND PROFILE SHEET ────────────────────────────
+function openFriendProfile(id){
+  const f=FRIENDS.find(x=>x.id===id),z=SIGNS.find(s=>s.name===f.sign);
+  const sc=compat(USER_SIGN,f.sign),cls=sc>=75?'sh':sc>=55?'sm':'sl';
+  const dims=[{l:'Emotional Bond',p:Math.min(98,sc+6-(id%5))},{l:'Communication',p:Math.min(98,sc-4+(id*3%12))},{l:'Friendship',p:Math.min(98,sc+10-(id*2%8))},{l:'Intellectual',p:Math.min(98,sc-2+(id*7%14))}];
+  document.getElementById('sheet-inner').innerHTML=`
+    <div class="ps-hero">
+      <div class="ps-av">${f.emoji}</div>
+      <div class="ps-name">${f.name}</div>
+      <div class="ps-sign-sub">${z?.sym} ${f.sign} · ${z?.el} sign</div>
+      <div class="ps-signs"><div class="ps-sc">☀️ ${f.sign}</div><div class="ps-sc">🌙 ${SIGNS[(id*3)%12].name}</div><div class="ps-sc">⬆️ ${SIGNS[(id*7)%12].name}</div></div>
+    </div>
+    <div class="ps-body">
+      <div class="ps-label">Today's Horoscope</div>
+      <div class="ps-horoscope">${HORO[f.sign]}</div>
+      <div class="ps-label">Personality</div>
+      <div class="ps-traits">${f.traits.map(t=>`<div class="trait-chip">${t}</div>`).join('')}</div>
+      <div class="ps-label">Compatibility with You</div>
+      <div class="compat-overall"><div class="co-label">You & ${f.name.split(' ')[0]}</div><div class="co-score ${cls}">${sc}%</div></div>
+      <div class="compat-bars">${dims.map(d=>`<div class="compat-row"><div class="cr-label">${d.l}</div><div class="cr-bar"><div class="cr-fill" style="width:0%" data-p="${d.p}"></div></div><div class="cr-pct">${d.p}%</div></div>`).join('')}</div>
+    </div>`;
+  document.getElementById('profile-overlay').classList.add('on');
+  setTimeout(()=>document.querySelectorAll('.cr-fill').forEach(el=>el.style.width=el.dataset.p+'%'),80);
+}
+function maybeCloseProfile(e){if(e.target===document.getElementById('profile-overlay'))document.getElementById('profile-overlay').classList.remove('on');}
+
+// ─── FEED TAB ────────────────────────────────────────
+function renderFeed(){
+  const items=[{id:'u0',name:'Manas',emoji:'🌟',bg:'bg1',sign:USER_SIGN,body:HORO[USER_SIGN],time:'Just now',collab:null}];
+  FRIENDS.filter(f=>S.connected.has(f.id)).forEach((f,i)=>{
+    const sc=compat(USER_SIGN,f.sign);
+    items.push({id:'f'+f.id,name:f.name,emoji:f.emoji,bg:f.bg,sign:f.sign,body:HORO[f.sign],time:`${i+1}h ago`,collab:sc>72?`Great day to collaborate with ${f.name.split(' ')[0]} · ${sc}% compatible`:null});
+  });
+  document.getElementById('feed-content').innerHTML=items.map(it=>`
+    <div class="feed-card">
+      <div class="fc-head">
+        <div class="fc-av ${it.bg}">${it.emoji}</div>
+        <div style="flex:1"><div class="fc-name">${it.name}</div><div class="fc-time">${it.time}</div></div>
+        <div class="fc-sign-badge">${it.sign}</div>
+      </div>
+      ${it.collab?`<div class="fc-collab"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>${it.collab}</div>`:''}
+      <div class="fc-body">${it.body}</div>
+      <div class="fc-actions">
+        <button class="fca ${S.likes.has(it.id)?'on':''}" onclick="toggleLike('${it.id}',this)">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          ${S.likes.has(it.id)?'Liked':'Like'}
+        </button>
+        <button class="fca ${S.bookmarks.has(it.id)?'on':''}" onclick="toggleBookmark('${it.id}',this)">
+          <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          ${S.bookmarks.has(it.id)?'Saved':'Save'}
+        </button>
+        <button class="fca">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share
+        </button>
+      </div>
+    </div>`).join('');
+}
+function toggleLike(id,el){S.likes.has(id)?S.likes.delete(id):S.likes.add(id);const on=S.likes.has(id);el.className='fca'+(on?' on':'');el.innerHTML=`<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:${on?'currentColor':'none'};stroke-linecap:round;stroke-linejoin:round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>${on?'Liked':'Like'}`;}
+function toggleBookmark(id,el){S.bookmarks.has(id)?S.bookmarks.delete(id):S.bookmarks.add(id);const on=S.bookmarks.has(id);el.className='fca'+(on?' on':'');el.innerHTML=`<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:${on?'currentColor':'none'};stroke-linecap:round;stroke-linejoin:round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>${on?'Saved':'Save'}`;}
+
+// ─── TRANSITS TAB ────────────────────────────────────
+function renderTransits(){
+  document.getElementById('transits-content').innerHTML=`<div class="section-label">Upcoming Planetary Transits</div>`+TRANSITS.map(t=>`<div class="tr-card"><div class="tr-icon">${t.icon}</div><div class="tr-body"><h4>${t.planet} ${t.event}</h4><p>${t.body}</p><div class="tr-date">${t.date}</div></div></div>`).join('');
+}
+
+// ─── EVENTS TAB ──────────────────────────────────────
+function renderEvents(){
+  document.getElementById('events-content').innerHTML=`<div class="section-label">Cosmic Calendar</div>`+EVENTS.map(e=>`<div class="ev-card"><div class="ev-head"><div class="ev-icon" style="background:${e.bg}">${e.icon}</div><div class="ev-meta"><h3>${e.title}</h3><p>${e.date}</p></div></div><div class="ev-body">${e.body}</div><div class="ev-tag ${e.tag}">${e.tagLabel}</div></div>`).join('');
+}
+
+// ─── EXPLORE TAB ─────────────────────────────────────
+function renderExplore(){
+  const unconn=FRIENDS.filter(f=>!S.connected.has(f.id));
+  document.getElementById('explore-content').innerHTML=
+    `<div class="section-label">People You May Know</div>`+
+    (unconn.length?unconn.map(f=>{
+      const sc=compat(USER_SIGN,f.sign),z=SIGNS.find(s=>s.name===f.sign),cls=sc>=75?'sh':sc>=55?'sm':'sl';
+      return `<div class="fcard" onclick="openFriendProfile(${f.id})"><div class="fav ${f.bg}">${f.emoji}</div><div class="finfo"><div class="fname">${f.name}</div><div class="fsign">${z?.sym} ${f.sign} · <span class="${cls}" style="font-weight:600">${sc}% match</span></div></div><button class="add-btn" onclick="event.stopPropagation();addFriend(${f.id});renderExplore()">+ Add</button></div>`;
+    }).join(''):`<div style="padding:16px;font-size:13px;color:var(--text3)">You've connected with everyone! 🎉</div>`)+
+    `<div class="section-label" style="margin-top:8px">Your Compatibility Chart</div>
+     <div style="margin:0 16px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px">
+       <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Sun in ${USER_SIGN}</div>
+       ${SIGNS.map(z=>{const sc=compat(USER_SIGN,z.name);const col=sc>=75?'#16a34a':sc>=55?'#d97706':'#dc2626';return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><div style="width:88px;font-size:11.5px;color:var(--text2)">${z.sym} ${z.name}</div><div style="flex:1;height:4px;background:var(--bg);border-radius:2px;overflow:hidden"><div style="width:${sc}%;height:100%;background:${col};border-radius:2px"></div></div><div style="font-size:11px;font-weight:700;color:${col};width:30px;text-align:right">${sc}%</div></div>`;}).join('')}
+     </div>`;
+}
+
+// ─── CLOCK ───────────────────────────────────────────
+function tick(){const n=new Date(),h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0');document.getElementById('sb-time').textContent=`${h}:${m}`;}
+tick();setInterval(tick,10000);
+</script>
+</body>
+</html>
